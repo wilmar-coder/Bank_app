@@ -1,36 +1,34 @@
 import streamlit as st
 import pandas as pd
 
-# Configuration de la page
 st.set_page_config(page_title="Suivi de Budget", layout="wide")
 
 st.title("📊 Suivi de Budget - Prototype (version légère)")
 
-# Upload fichier CSV
 uploaded_file = st.file_uploader("Importer un fichier bancaire (CSV)", type="csv")
 
 if uploaded_file:
-    # Lecture du CSV
-    df = pd.read_csv(uploaded_file)
+    # Tentative de lecture du CSV avec différents encodages
+    try:
+        df = pd.read_csv(uploaded_file, encoding="utf-8", sep=None, engine="python")
+    except UnicodeDecodeError:
+        df = pd.read_csv(uploaded_file, encoding="latin1", sep=None, engine="python")
 
     st.subheader("Aperçu des transactions")
     st.dataframe(df.head(20))
 
-    # Détection colonnes
+    # Colonnes numériques et textuelles
     colonnes_num = df.select_dtypes(include="number").columns.tolist()
     colonnes_text = df.select_dtypes(include="object").columns.tolist()
 
-    # Choix de la colonne Montant
     montant_col = st.selectbox("Choisir la colonne Montant", colonnes_num)
 
-    # Choix de la colonne Catégorie (optionnel)
     categorie_col = None
-    if len(colonnes_text) > 0:
+    if colonnes_text:
         categorie_col = st.selectbox("Choisir une colonne Catégorie (optionnel)", ["(Aucune)"] + colonnes_text)
         if categorie_col == "(Aucune)":
             categorie_col = None
 
-    # Graphiques
     if montant_col:
         if categorie_col:
             st.subheader("📌 Répartition des montants par catégorie")
