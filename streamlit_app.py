@@ -1,11 +1,10 @@
 import streamlit as st
 import pandas as pd
-import matplotlib.pyplot as plt
 
 # Configuration de la page
 st.set_page_config(page_title="Suivi de Budget", layout="wide")
 
-st.title("📊 Suivi de Budget - Prototype")
+st.title("📊 Suivi de Budget - Prototype (version légère)")
 
 # Upload fichier CSV
 uploaded_file = st.file_uploader("Importer un fichier bancaire (CSV)", type="csv")
@@ -34,11 +33,9 @@ if uploaded_file:
     # Graphiques
     if montant_col:
         if categorie_col:
-            st.subheader("Répartition des montants par catégorie")
-            fig, ax = plt.subplots()
-            df.groupby(categorie_col)[montant_col].sum().plot(kind="pie", ax=ax, autopct='%1.1f%%')
-            ax.set_ylabel("")
-            st.pyplot(fig)
+            st.subheader("📌 Répartition des montants par catégorie")
+            df_grouped = df.groupby(categorie_col)[montant_col].sum().reset_index()
+            st.bar_chart(df_grouped.set_index(categorie_col))
         else:
-            st.subheader("Évolution des montants (ordre du fichier)")
+            st.subheader("📈 Évolution des montants (ordre du fichier)")
             st.line_chart(df[montant_col])
